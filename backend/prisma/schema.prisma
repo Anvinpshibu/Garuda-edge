@@ -1,0 +1,90 @@
+// GARUDA EDGE — Prisma schema (edge-owned tables only)
+//
+// GARUDA MAIN platform tables (users, organizations, branches, …) live in the
+// shared Supabase database but are NOT modeled here — edge must not db push against them.
+//
+// Edge persistence is limited to feature_logs and alert_media.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum FeatureLogLevel {
+  debug
+  info
+  warn
+  error
+}
+
+enum AlertMediaType {
+  snapshot
+  clip
+  thumbnail
+  playback
+}
+
+model FeatureLog {
+  id             String          @id @default(cuid())
+  logId          String          @unique @map("log_id")
+  organizationId String          @map("organization_id")
+  branchId       String          @map("branch_id")
+  edgeNodeId     String          @map("edge_node_id")
+  featureKey     String          @map("feature_key")
+  logLevel       FeatureLogLevel @default(info) @map("log_level")
+  message        String
+  payload        Json            @default("{}")
+  source         String          @default("")
+  correlationId  String?         @map("correlation_id")
+  recordedAt     DateTime        @default(now()) @map("recorded_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@index([organizationId, branchId, edgeNodeId, recordedAt(sort: Desc)])
+  @@index([featureKey, logLevel])
+  @@index([correlationId])
+  @@map("feature_logs")
+}
+
+model AlertMedia {
+  id             String         @id @default(cuid())
+  mediaId        String         @unique @map("media_id")
+  organizationId String         @map("organization_id")
+  branchId       String         @map("branch_id")
+  edgeNodeId     String         @map("edge_node_id")
+  alertId        String?        @map("alert_id")
+  detectionId    String?        @map("detection_id")
+  cameraId       String?        @map("camera_id")
+  mediaType      AlertMediaType @default(snapshot) @map("media_type")
+  storagePath    String         @map("storage_path")
+  mimeType       String?        @map("mime_type")
+  sizeBytes      BigInt?        @map("size_bytes")
+  metadata       Json           @default("{}")
+  capturedAt     DateTime       @default(now()) @map("captured_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@index([organizationId, branchId, edgeNodeId])
+  @@index([alertId])
+  @@index([cameraId, capturedAt(sort: Desc)])
+  @@map("alert_media")
+}
+
+model EdgeSettings {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  edgeNodeId     String   @map("edge_node_id")
+  userId         String?  @map("user_id")
+  settings       Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, edgeNodeId, userId])
+  @@index([organizationId, branchId, edgeNodeId])
+  @@map("edge_settings")
+}

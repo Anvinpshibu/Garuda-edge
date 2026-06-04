@@ -1,0 +1,30 @@
+{
+  "name": "garuda-edge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GARUDA EDGE — unified enterprise edge AI surveillance platform",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "edge:env": "node scripts/validate.js",
+    "edge:validate": "node scripts/validate.js",
+    "preedge:dev": "node scripts/validate.js",
+    "preedge:start": "node scripts/validate.js",
+    "edge:dev": "node scripts/orchestrator.js dev",
+    "edge:start": "node scripts/orchestrator.js start",
+    "edge:stop": "node scripts/stop.js",
+    "edge:health": "node scripts/health.js",
+    "edge:logs": "node scripts/logs.js",
+    "edge:nginx:start": "node scripts/nginx-start.js",
+    "edge:nginx:stop": "node -e \"require('./scripts/lib/nginx').stopNginx()\"",
+    "edge:install": "npm install --prefix backend && npm install --prefix user_interface",
+    "edge:seed": "npm run seed:auth --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "wait-on": "^8.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

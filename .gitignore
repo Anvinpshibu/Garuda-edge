@@ -1,0 +1,40 @@
+# GARUDA EDGE runtime state - do not commit
+.edge/
+nginx/logs/
+backend/data/streams/
+core/data/snapshots/
+
+# Environment and generated config
+.env
+*.env.local
+backend/.env
+core/.env
+user_interface/.env
+config/edge.env
+config/edge.env.local
+
+# Dependencies and build outputs
+node_modules/
+backend/node_modules/
+user_interface/node_modules/
+user_interface/dist/
+dist/
+build/
+
+# Python runtime/cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model weights and local model caches
+*.pt
+*.pth
+*.onnx
+*.engine
+*.trt
+
+# Logs and local OS/editor files
+*.log
+.DS_Store
+Thumbs.db
